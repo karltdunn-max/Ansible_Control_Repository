@@ -1,0 +1,1150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Ansible Control Fabric | Cloud-Scale Automation</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    :root {
+      --bg: #020617;
+      --bg-alt: #02091f;
+      --bg-panel: #020b2a;
+      --bg-soft: #030f33;
+      --accent-1: #38bdf8;
+      --accent-2: #a855f7;
+      --accent-3: #22c55e;
+      --accent-warn: #f97316;
+      --accent-danger: #ef4444;
+      --text: #e5e7eb;
+      --muted: #9ca3af;
+      --border: rgba(148, 163, 184, 0.4);
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --shadow-soft: 0 24px 80px rgba(15, 23, 42, 0.95);
+      --shadow-subtle: 0 18px 50px rgba(15, 23, 42, 0.9);
+      --transition-fast: 0.18s ease-out;
+      --transition-med: 0.28s ease-out;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      height: 100%;
+      background: radial-gradient(circle at top, #0f172a 0, #020617 45%, #000 100%);
+      color: var(--text);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    main {
+      flex: 1;
+      width: 100%;
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 26px 18px 50px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .bg-grid {
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(148, 163, 184, 0.08) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(148, 163, 184, 0.08) 1px, transparent 1px);
+      background-size: 46px 46px;
+      opacity: 0.4;
+      pointer-events: none;
+      mix-blend-mode: soft-light;
+      z-index: 0;
+    }
+
+    .bg-orb {
+      position: fixed;
+      border-radius: 999px;
+      filter: blur(40px);
+      opacity: 0.6;
+      pointer-events: none;
+      mix-blend-mode: screen;
+      z-index: 0;
+    }
+
+    .bg-orb--blue {
+      width: 420px;
+      height: 420px;
+      background: radial-gradient(circle, rgba(56, 189, 248, 0.9), transparent 60%);
+      top: -120px;
+      left: -80px;
+    }
+
+    .bg-orb--purple {
+      width: 380px;
+      height: 380px;
+      background: radial-gradient(circle, rgba(168, 85, 247, 0.9), transparent 60%);
+      bottom: -120px;
+      right: -40px;
+    }
+
+    .bg-orb--green {
+      width: 320px;
+      height: 320px;
+      background: radial-gradient(circle, rgba(34, 197, 94, 0.9), transparent 60%);
+      top: 40%;
+      right: 55%;
+      opacity: 0.35;
+    }
+
+    /* HEADER */
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-badge {
+      width: 52px;
+      height: 52px;
+      border-radius: 18px;
+      background:
+        conic-gradient(from 210deg, rgba(56, 189, 248, 0.9), rgba(168, 85, 247, 0.9), rgba(34, 197, 94, 0.9), rgba(56, 189, 248, 0.9));
+      padding: 2px;
+      box-shadow: var(--shadow-subtle);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .brand-badge-inner {
+      width: 100%;
+      height: 100%;
+      border-radius: 16px;
+      background: radial-gradient(circle at 20% 20%, #e5e7eb 0, #cbd5f5 18%, #0f172a 70%, #020617 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .brand-badge-inner span {
+      font-weight: 800;
+      font-size: 14px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #020617;
+    }
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .brand-title {
+      font-size: 18px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #e5e7eb;
+    }
+
+    .brand-subtitle {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .tab-nav {
+      display: inline-flex;
+      border-radius: 999px;
+      padding: 4px;
+      background: rgba(15, 23, 42, 0.96);
+      border: 1px solid rgba(148, 163, 184, 0.6);
+      box-shadow: var(--shadow-subtle);
+      gap: 4px;
+    }
+
+    .tab-btn {
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-size: 12px;
+      border: none;
+      cursor: pointer;
+      background: transparent;
+      color: var(--muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background var(--transition-fast), color var(--transition-fast), transform var(--transition-fast);
+    }
+
+    .tab-btn span.icon {
+      font-size: 14px;
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg, #38bdf8, #a855f7);
+      color: #020617;
+      transform: translateY(-1px);
+    }
+
+    .tab-btn--aws.active {
+      background: linear-gradient(135deg, #22c55e, #38bdf8);
+    }
+
+    .tab-btn--health.active {
+      background: linear-gradient(135deg, #f97316, #a855f7);
+    }
+
+    /* PANELS */
+    .tab-panel {
+      display: none;
+      margin-top: 16px;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    /* INTRO PANEL */
+    .hero {
+      border-radius: var(--radius-lg);
+      background: radial-gradient(circle at top left, rgba(56, 189, 248, 0.25), rgba(2, 6, 23, 0.98));
+      border: 1px solid rgba(148, 163, 184, 0.6);
+      box-shadow: var(--shadow-soft);
+      padding: 18px 18px 16px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.4fr) minmax(0, 1.1fr);
+      gap: 22px;
+    }
+
+    @media (max-width: 900px) {
+      .hero {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    .hero-copy {
+      display: grid;
+      gap: 12px;
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    .hero-kicker {
+      font-size: 11px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .hero-kicker span {
+      width: 26px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(148, 163, 184, 0.9));
+    }
+
+    .hero-title {
+      font-size: clamp(26px, 3.4vw, 32px);
+      line-height: 1.15;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+
+    .hero-title span {
+      background: linear-gradient(120deg, #38bdf8, #a855f7, #22c55e);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .hero-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .hero-pill {
+      font-size: 11px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.7);
+      background: rgba(15, 23, 42, 0.96);
+      color: var(--muted);
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      font-size: 12px;
+    }
+
+    @media (max-width: 900px) {
+      .hero-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 640px) {
+      .hero-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    .hero-card {
+      border-radius: 14px;
+      background: rgba(15, 23, 42, 0.96);
+      border: 1px solid rgba(148, 163, 184, 0.7);
+      padding: 10px;
+      box-shadow: var(--shadow-subtle);
+    }
+
+    .hero-card-title {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .hero-card-body {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .hero-diagram {
+      border-radius: 18px;
+      background: radial-gradient(circle at top, rgba(56, 189, 248, 0.18), rgba(2, 6, 23, 0.98));
+      border: 1px solid rgba(148, 163, 184, 0.7);
+      padding: 12px;
+      box-shadow: var(--shadow-soft);
+      font-size: 12px;
+      display: grid;
+      gap: 8px;
+    }
+
+    .hero-diagram-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .hero-node {
+      flex: 1;
+      border-radius: 999px;
+      padding: 6px 10px;
+      background: rgba(15, 23, 42, 0.96);
+      border: 1px solid rgba(148, 163, 184, 0.7);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .hero-node-icon {
+      width: 18px;
+      height: 18px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      flex-shrink: 0;
+    }
+
+    .hero-node-icon--ai {
+      background: rgba(168, 85, 247, 0.2);
+    }
+
+    .hero-node-icon--infra {
+      background: rgba(34, 197, 94, 0.2);
+    }
+
+    .hero-arrow {
+      font-size: 16px;
+      color: var(--accent-1);
+      flex-shrink: 0;
+    }
+
+    .hero-caption {
+      font-size: 11px;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    /* AWS PANEL */
+    .layout-2 {
+      margin-top: 16px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.4fr) minmax(0, 1.1fr);
+      gap: 18px;
+    }
+
+    @media (max-width: 900px) {
+      .layout-2 {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    .panel-box {
+      border-radius: var(--radius-lg);
+      background: radial-gradient(circle at top left, rgba(34, 197, 94, 0.18), var(--bg-panel));
+      border: 1px solid rgba(34, 197, 94, 0.7);
+      box-shadow: var(--shadow-soft);
+      padding: 14px 14px 12px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .panel-title {
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+    }
+
+    .panel-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: var(--accent-3);
+      box-shadow: 0 0 0 6px rgba(34, 197, 94, 0.25);
+    }
+
+    .terminal {
+      border-radius: 14px;
+      background: #020617;
+      border: 1px solid rgba(148, 163, 184, 0.7);
+      padding: 10px 12px;
+      font-family: "SF Mono", ui-monospace, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      font-size: 12px;
+      color: #e5e7eb;
+      box-shadow: var(--shadow-subtle);
+      margin-bottom: 10px;
+      max-height: 260px;
+      overflow-y: auto;
+    }
+
+    .term-comment {
+      color: #6b7280;
+    }
+
+    .term-prompt {
+      color: var(--accent-1);
+    }
+
+    .code-block {
+      margin-top: 6px;
+      padding: 6px 8px;
+      border-radius: 10px;
+      background: #020617;
+      border: 1px solid rgba(148, 163, 184, 0.7);
+      color: #e5e7eb;
+      white-space: pre;
+      overflow-x: auto;
+    }
+
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      font-size: 12px;
+    }
+
+    @media (max-width: 640px) {
+      .card-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    .card {
+      border-radius: 14px;
+      background: rgba(15, 23, 42, 0.96);
+      border: 1px solid rgba(148, 163, 184, 0.7);
+      padding: 10px;
+      box-shadow: var(--shadow-subtle);
+      cursor: pointer;
+      transition: transform var(--transition-med), box-shadow var(--transition-med), border-color var(--transition-med), background var(--transition-med);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(120deg, rgba(56, 189, 248, 0.12), transparent, rgba(168, 85, 247, 0.12));
+      opacity: 0;
+      transition: opacity var(--transition-med);
+      pointer-events: none;
+    }
+
+    .card:hover::before {
+      opacity: 1;
+    }
+
+    .card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 22px 60px rgba(15, 23, 42, 0.95);
+      border-color: var(--accent-1);
+    }
+
+    .card-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .card-title {
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 4px;
+      color: #e5e7eb;
+    }
+
+    .card-body {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .flow-box {
+      border-radius: var(--radius-lg);
+      background: radial-gradient(circle at top, rgba(56, 189, 248, 0.18), var(--bg-soft));
+      border: 1px solid rgba(56, 189, 248, 0.7);
+      box-shadow: var(--shadow-soft);
+      padding: 14px 14px 12px;
+      font-size: 12px;
+      display: grid;
+      gap: 10px;
+    }
+
+    .flow-title {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      color: var(--muted);
+    }
+
+    .flow-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .flow-node {
+      flex: 1;
+      border-radius: 999px;
+      padding: 6px 10px;
+      background: rgba(15, 23, 42, 0.96);
+      border: 1px solid rgba(148, 163, 184, 0.7);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .flow-node--aws {
+      border-color: rgba(34, 197, 94, 0.8);
+      color: #bbf7d0;
+    }
+
+    .flow-node--ansible {
+      border-color: rgba(56, 189, 248, 0.8);
+      color: #bae6fd;
+    }
+
+    .flow-node--result {
+      border-color: rgba(168, 85, 247, 0.8);
+      color: #e9d5ff;
+    }
+
+    .flow-arrow {
+      font-size: 16px;
+      color: var(--accent-1);
+      flex-shrink: 0;
+    }
+
+    /* HEALTH PANEL */
+    .panel-box--health {
+      background: radial-gradient(circle at top left, rgba(249, 115, 22, 0.18), var(--bg-panel));
+      border-color: rgba(249, 115, 22, 0.7);
+    }
+
+    .panel-box--health .status-dot {
+      background: var(--accent-warn);
+      box-shadow: 0 0 0 6px rgba(249, 115, 22, 0.25);
+    }
+
+    .panel-box--health .terminal {
+      border-color: rgba(249, 115, 22, 0.7);
+    }
+
+    .panel-box--health .card:hover {
+      border-color: var(--accent-warn);
+    }
+
+    .panel-box--health .flow-box {
+      border-color: rgba(249, 115, 22, 0.7);
+      background: radial-gradient(circle at top, rgba(249, 115, 22, 0.18), var(--bg-soft));
+    }
+
+    /* MODAL */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.92);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 20;
+    }
+
+    .modal-backdrop.active {
+      display: flex;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 720px;
+      border-radius: 18px;
+      background: rgba(15, 23, 42, 0.98);
+      border: 1px solid rgba(148, 163, 184, 0.7);
+      box-shadow: var(--shadow-soft);
+      padding: 16px 18px 14px;
+      position: relative;
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+
+    .modal-title {
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .modal-close {
+      border: none;
+      background: rgba(15, 23, 42, 0.96);
+      color: var(--muted);
+      border-radius: 999px;
+      width: 24px;
+      height: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 14px;
+    }
+
+    .modal-body {
+      font-size: 13px;
+      color: var(--muted);
+      display: grid;
+      gap: 10px;
+    }
+
+    .modal-body strong {
+      color: #e5e7eb;
+    }
+
+    .modal-footer {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    /* FOOTER */
+    footer {
+      width: 100%;
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 0 18px 22px;
+      font-size: 11px;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    footer span strong {
+      color: #e5e7eb;
+      font-weight: 500;
+    }
+
+    @media (max-width: 700px) {
+      header {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      footer {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-grid"></div>
+  <div class="bg-orb bg-orb--blue"></div>
+  <div class="bg-orb bg-orb--purple"></div>
+  <div class="bg-orb bg-orb--green"></div>
+
+  <main>
+    <header>
+      <div class="brand">
+        <div class="brand-badge">
+          <div class="brand-badge-inner">
+            <span>ANS</span>
+          </div>
+        </div>
+        <div class="brand-text">
+          <div class="brand-title">Ansible Control Fabric</div>
+          <div class="brand-subtitle">
+            Automation that keeps up with AI, AWS, and fleets of Linux servers.
+          </div>
+        </div>
+      </div>
+      <nav class="tab-nav">
+        <button class="tab-btn active" data-tab="intro">
+          <span class="icon">🧠</span>
+          Overview
+        </button>
+        <button class="tab-btn tab-btn--aws" data-tab="aws">
+          <span class="icon">☁️</span>
+          AWS Replication
+        </button>
+        <button class="tab-btn tab-btn--health" data-tab="health">
+          <span class="icon">🩺</span>
+          Python & NGINX Health
+        </button>
+      </nav>
+    </header>
+
+    <!-- INTRO -->
+    <section class="tab-panel active" id="intro">
+      <div class="hero">
+        <div class="hero-copy">
+          <div class="hero-kicker">
+            <span></span>
+            AI-scale operations need automation
+          </div>
+          <h1 class="hero-title">
+            Ansible is the <span>control fabric</span> that keeps your cloud from tearing apart.
+          </h1>
+          <p>
+            AI is generating code, spinning up services, and pushing traffic 24/7.  
+            If you try to manage servers by hand, you lose. Ansible turns your intent into
+            <strong>repeatable playbooks</strong> that configure AWS, Linux, and NGINX the same way every time.
+          </p>
+          <p>
+            No agents. No snowflake servers. Just SSH, Python, and YAML that describes exactly how your
+            infrastructure should look—then enforces it across dozens or hundreds of machines.
+          </p>
+          <div class="hero-pills">
+            <div class="hero-pill">Agentless (SSH + Python)</div>
+            <div class="hero-pill">Idempotent (safe to re-run)</div>
+            <div class="hero-pill">Inventory-driven fleets</div>
+            <div class="hero-pill">AWS modules built-in</div>
+          </div>
+          <div class="hero-grid">
+            <div class="hero-card">
+              <div class="hero-card-title">Why it matters</div>
+              <div class="hero-card-body">
+                When AI and engineers ship changes constantly, Ansible is how you keep environments aligned:
+                dev, test, prod all follow the same playbooks.
+              </div>
+            </div>
+            <div class="hero-card">
+              <div class="hero-card-title">What it controls</div>
+              <div class="hero-card-body">
+                AWS EC2, security groups, packages, services, configs.  
+                If you can script it, you can describe it in Ansible.
+              </div>
+            </div>
+            <div class="hero-card">
+              <div class="hero-card-title">How it feels</div>
+              <div class="hero-card-body">
+                Like a feature flagger for infrastructure: flip a playbook on, and your fleet converges
+                to the desired state.
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="hero-diagram">
+          <div class="hero-diagram-row">
+            <div class="hero-node">
+              <div class="hero-node-icon hero-node-icon--ai">🤖</div>
+              <span>AI & engineers define desired state</span>
+            </div>
+            <div class="hero-arrow">➡</div>
+            <div class="hero-node">
+              <div class="hero-node-icon">📜</div>
+              <span>Ansible playbooks & inventory</span>
+            </div>
+          </div>
+          <div class="hero-diagram-row">
+            <div class="hero-node">
+              <div class="hero-node-icon">🧩</div>
+              <span>Modules: AWS, packages, services</span>
+            </div>
+            <div class="hero-arrow">➡</div>
+            <div class="hero-node">
+              <div class="hero-node-icon hero-node-icon--infra">🖥️</div>
+              <span>AWS EC2, Linux, NGINX, apps</span>
+            </div>
+          </div>
+          <div class="hero-caption">
+            You describe <em>what</em> the world should look like. Ansible handles the <em>how</em> across every server.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- AWS REPLICATION -->
+    <section class="tab-panel" id="aws">
+      <div class="layout-2">
+        <div class="panel-box">
+          <div class="panel-header">
+            <div class="panel-title">AWS replication • Playbook-driven cloud</div>
+            <div class="panel-status">
+              <span class="status-dot"></span>
+              AWS: connected • Credentials loaded
+            </div>
+          </div>
+          <div class="terminal">
+            <div class="term-comment"># Clone a small AWS environment with one command</div>
+            <div><span class="term-prompt">$</span> ansible-playbook aws_clone.yml -i inventory/aws_ec2.yml</div>
+            <br />
+            <div class="term-comment"># Under the hood, Ansible:</div>
+            <div>- creates EC2 instances with tags</div>
+            <div>- groups them into web / db / cache</div>
+            <div>- outputs IPs for the next playbooks</div>
+            <br />
+            <div class="term-comment"># Sample playbook (simplified)</div>
+            <div class="code-block">
+---
+- name: Clone AWS environment
+  hosts: localhost
+  connection: local
+  gather_facts: false
+
+  vars:
+    aws_region: us-east-1
+    instance_count: 3
+    instance_type: t3.micro
+    project_tag: "ansible-control-fabric"
+
+  tasks:
+    - name: Launch EC2 instances
+      amazon.aws.ec2_instance:
+        name: "control-web"
+        region: "{{ aws_region }}"
+        instance_type: "{{ instance_type }}"
+        image_id: "ami-xxxxxxxx"
+        count: "{{ instance_count }}"
+        tags:
+          Project: "{{ project_tag }}"
+          Role: "web"
+      register: ec2_result
+
+    - name: Show new instance IPs
+      ansible.builtin.debug:
+        msg: "New web server: {{ item.public_ip_address }}"
+      loop: "{{ ec2_result.instances }}"
+            </div>
+          </div>
+        </div>
+        <div class="flow-box">
+          <div class="flow-title">Flow • From playbook to running AWS fleet</div>
+          <div class="flow-row">
+            <div class="flow-node flow-node--ansible">Playbook: aws_clone.yml</div>
+            <div class="flow-arrow">➡</div>
+            <div class="flow-node flow-node--aws">AWS API (EC2, tags, regions)</div>
+          </div>
+          <div class="flow-row">
+            <div class="flow-node flow-node--aws">Instances tagged Project=ansible-control-fabric</div>
+            <div class="flow-arrow">➡</div>
+            <div class="flow-node flow-node--ansible">Dynamic inventory groups: web, db, cache</div>
+          </div>
+          <div class="flow-row">
+            <div class="flow-node flow-node--ansible">Next playbooks: configure Python & NGINX</div>
+            <div class="flow-arrow">➡</div>
+            <div class="flow-node flow-node--result">Ready for traffic & automation</div>
+          </div>
+          <div style="font-size:11px;color:var(--muted);">
+            Instead of “click and pray” in the console, you get a versioned, repeatable definition of your AWS layout.
+          </div>
+          <div class="card-grid" style="margin-top:10px;">
+            <div class="card" onclick="openModal('aws-inventory')">
+              <div class="card-label">Inventory</div>
+              <div class="card-title">Dynamic AWS host discovery</div>
+              <div class="card-body">
+                Use tags and the AWS inventory plugin so Ansible can treat your cloud as a structured fleet:
+                <strong>web</strong>, <strong>db</strong>, <strong>cache</strong>—not just random IPs.
+              </div>
+            </div>
+            <div class="card" onclick="openModal('aws-design')">
+              <div class="card-label">Design</div>
+              <div class="card-title">Why this pattern scales</div>
+              <div class="card-body">
+                Once the pattern is in place, new environments are just another playbook run:
+                blue/green, staging, demo—no manual drift.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- HEALTH CHECK -->
+    <section class="tab-panel" id="health">
+      <div class="layout-2">
+        <div class="panel-box panel-box--health">
+          <div class="panel-header">
+            <div class="panel-title">Fleet health • Python & NGINX across many servers</div>
+            <div class="panel-status">
+              <span class="status-dot"></span>
+              Health scan: ready
+            </div>
+          </div>
+          <div class="terminal">
+            <div class="term-comment"># Check every server in the fleet</div>
+            <div><span class="term-prompt">$</span> ansible-playbook health_check.yml -i inventory/aws_hosts</div>
+            <br />
+            <div class="term-comment"># Sample playbook (simplified)</div>
+            <div class="code-block">
+---
+- name: Fleet health check
+  hosts: all
+  become: true
+
+  tasks:
+    - name: Ping all hosts
+      ansible.builtin.ping:
+
+    - name: Ensure Python is installed
+      ansible.builtin.package:
+        name: python3
+        state: present
+
+- name: Web tier NGINX check
+  hosts: web
+  become: true
+
+  tasks:
+    - name: Install NGINX
+      ansible.builtin.package:
+        name: nginx
+        state: present
+
+    - name: Ensure NGINX is running
+      ansible.builtin.service:
+        name: nginx
+        state: started
+        enabled: true
+            </div>
+          </div>
+        </div>
+        <div class="flow-box">
+          <div class="flow-title">Flow • From health check to confidence</div>
+          <div class="flow-row">
+            <div class="flow-node flow-node--ansible">Inventory: all, web groups</div>
+            <div class="flow-arrow">➡</div>
+            <div class="flow-node flow-node--ansible">Ping + Python check</div>
+          </div>
+          <div class="flow-row">
+            <div class="flow-node flow-node--ansible">NGINX install & service enforcement</div>
+            <div class="flow-arrow">➡</div>
+            <div class="flow-node flow-node--result">Every web node ready for load balancers</div>
+          </div>
+          <div style="font-size:11px;color:var(--muted);">
+            If this playbook is green, you know your automation engine (Python) and your front door (NGINX)
+            are healthy across the fleet.
+          </div>
+          <div class="card-grid" style="margin-top:10px;">
+            <div class="card" onclick="openModal('health-python')">
+              <div class="card-label">Python</div>
+              <div class="card-title">Why Python matters to Ansible</div>
+              <div class="card-body">
+                Ansible uses Python on the remote side to execute modules.  
+                No Python = no automation. This check makes sure every host can be managed.
+              </div>
+            </div>
+            <div class="card" onclick="openModal('health-nginx')">
+              <div class="card-label">NGINX</div>
+              <div class="card-title">Web tier as a first-class citizen</div>
+              <div class="card-body">
+                Ensuring NGINX is installed, enabled, and running means your HTTP edge is consistent—
+                no more “it works on one server but not the others.”
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <span><strong>Ansible Control Fabric</strong> • Playbooks, not panic, when AI and traffic spike at the same time.</span>
+    <span>Describe the state once, converge every server, and keep AWS + Linux + NGINX in lockstep.</span>
+  </footer>
+
+  <!-- MODAL -->
+  <div class="modal-backdrop" id="modal-backdrop">
+    <div class="modal" role="dialog" aria-modal="true">
+      <div class="modal-header">
+        <div class="modal-title" id="modal-title">Detail</div>
+        <button class="modal-close" onclick="closeModal()">✕</button>
+      </div>
+      <div class="modal-body" id="modal-body"></div>
+      <div class="modal-footer" id="modal-footer"></div>
+    </div>
+  </div>
+
+  <script>
+    // Tabs
+    const tabButtons = document.querySelectorAll(".tab-btn");
+    const tabPanels = document.querySelectorAll(".tab-panel");
+
+    tabButtons.forEach(btn => {
+      btn.addEventListener("click", () => {
+        const target = btn.getAttribute("data-tab");
+        tabButtons.forEach(b => b.classList.remove("active"));
+        tabPanels.forEach(p => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById(target).classList.add("active");
+      });
+    });
+
+    // Modal
+    const modalBackdrop = document.getElementById("modal-backdrop");
+    const modalTitle = document.getElementById("modal-title");
+    const modalBody = document.getElementById("modal-body");
+    const modalFooter = document.getElementById("modal-footer");
+
+    function openModal(type) {
+      let title = "";
+      let body = "";
+      let footer = "";
+
+      if (type === "aws-inventory") {
+        title = "Dynamic AWS inventory • Treat the cloud like a structured fleet";
+        body = `
+          <p><strong>Inventory</strong> is how Ansible knows which machines to manage.</p>
+          <p>With AWS, a dynamic inventory plugin can:</p>
+          <ul>
+            <li>Discover EC2 instances by tags (e.g. <code>Project=ansible-control-fabric</code>).</li>
+            <li>Group them into <code>web</code>, <code>db</code>, <code>cache</code> automatically.</li>
+            <li>Let you target logical groups instead of hard-coded IPs.</li>
+          </ul>
+          <p>That’s how you go from “a pile of instances” to “a fleet I can manage with one command.”</p>
+        `;
+        footer = "Good tagging + dynamic inventory = cloud that feels like a single, coherent system.";
+      } else if (type === "aws-design") {
+        title = "AWS replication pattern • Why this design scales";
+        body = `
+          <p><strong>Goal:</strong> Make environments reproducible: dev, staging, demo, prod.</p>
+          <p>Key ideas:</p>
+          <ul>
+            <li>Playbooks define the shape of the environment (instance types, tags, counts).</li>
+            <li>Inventory groups map roles (web, db, cache) to actual instances.</li>
+            <li>Follow-up playbooks configure software (Python, NGINX, apps) on those groups.</li>
+          </ul>
+          <p>When you need a new environment, you don’t click around—you run the same playbooks with different variables.</p>
+        `;
+        footer = "This is infrastructure as code: versioned, reviewable, and repeatable under pressure.";
+      } else if (type === "health-python") {
+        title = "Python on remote hosts • The engine behind Ansible modules";
+        body = `
+          <p>Ansible is agentless, but it still needs <strong>Python</strong> on the remote host.</p>
+          <p>Why it matters:</p>
+          <ul>
+            <li>Modules are executed via Python on the target machine.</li>
+            <li>No Python = modules can’t run = no automation.</li>
+            <li>The health check ensures every host is ready for Ansible control.</li>
+          </ul>
+          <p>Instead of discovering missing Python during an outage, you catch it proactively with a playbook.</p>
+        `;
+        footer = "Verifying Python is like checking that every server has a compatible control port.";
+      } else if (type === "health-nginx") {
+        title = "NGINX health • Web tier that behaves like one system";
+        body = `
+          <p><strong>Goal:</strong> Make sure every web server is actually serving traffic.</p>
+          <p>What the playbook enforces:</p>
+          <ul>
+            <li>NGINX is installed on all <code>web</code> hosts.</li>
+            <li>NGINX is started and enabled at boot.</li>
+            <li>Re-running the playbook only fixes drift; it doesn’t break healthy nodes.</li>
+          </ul>
+          <p>This turns “I hope NGINX is running” into “I know NGINX is running everywhere.”</p>
+        `;
+        footer = "Service checks like this are how you keep your edge layer reliable at scale.";
+      }
+
+      modalTitle.textContent = title;
+      modalBody.innerHTML = body;
+      modalFooter.textContent = footer;
+      modalBackdrop.classList.add("active");
+    }
+
+    function closeModal() {
+      modalBackdrop.classList.remove("active");
+    }
+
+    modalBackdrop.addEventListener("click", (e) => {
+      if (e.target === modalBackdrop) closeModal();
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") closeModal();
+    });
+  </script>
+</body>
+</html>
